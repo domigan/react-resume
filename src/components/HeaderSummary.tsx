@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Stack, Typography } from "@mui/material";
 import { styles } from "@/app/styles";
+import { Button, Stack, Typography } from "@mui/material";
 
 export default function HeaderSummary() {
   return (
@@ -28,7 +28,7 @@ export default function HeaderSummary() {
         <Button
           variant="contained"
           color="primary"
-          href="/Resume_Colin_Baillie_2025.pdf"
+          href="/Resume_Colin_Baillie_2026.pdf"
           target="_blank"
           rel="noopener noreferrer"
         >
