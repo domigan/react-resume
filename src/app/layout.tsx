@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const description = "Colin Baillie is a Greater Boston software engineer, founding engineer at MyAura, and music producer.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.colinbaillie.com"),
   title: "Colin Baillie | Software Engineer & Creative",
-  description: "The portfolio of Colin Baillie, a Boston-based software engineer and creative.",
+  description,
   authors: [{ name: "Colin Baillie" }],
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Colin Baillie | Software Engineer & Creative",
-    description: "The portfolio of Colin Baillie, a Boston-based software engineer and creative.",
+    description,
     type: "website",
-    url: "https://www.colinbaillie.com",
+    url: "/",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -31,8 +26,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className="antialiased">
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );

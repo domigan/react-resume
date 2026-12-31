@@ -1,7 +1,7 @@
 export const info = {
   name: "Colin Baillie",
   title: "Sr. Web Software Engineer | Music Producer | Film Enthusiast | Dad",
-  locale: "Boston, MA",
+  locale: "Wakefield, MA",
   email: "domigan16@gmail.com",
   cell: "(339) 927-5951",
 };
@@ -14,12 +14,13 @@ export const experience = [
     dates: "Jan 2026 – Present",
     website: "https://www.myaura.design",
     details: [
-      "Founding engineer solely responsible for the social platform's technology.",
+      "Founding engineer solely responsible for the platform's technology.",
+      "MyAura is a social media application focused on shared interests, with product recommendations and games.",
     ],
   },
   {
     company: "1up Health",
-    jobTitle: "Senior Software Engineer",
+    jobTitle: "Senior Front-End Software Engineer",
     location: "Boston, MA (Remote)",
     dates: "Oct 2024 – April 2025",
     details: [
@@ -30,7 +31,7 @@ export const experience = [
     company: "Cinapse",
     jobTitle: "Senior Software Engineer",
     location: "Los Angeles, CA (Remote)",
-    dates: "Jan 2022 – June 2024",
+    dates: "Jan 2022 – May 2024",
     details: [
       "Built a complex web application for assistant directors and production managers on film and television production sets to schedule their shoots.",
       "Built application mainly in Node.JS with TypeScript, React, Next.js, Prisma, and PostgreSQL.",
@@ -39,9 +40,9 @@ export const experience = [
   },
   {
     company: "Reggora, Inc.",
-    jobTitle: "Senior Software Developer",
+    jobTitle: "Senior Software Engineer",
     location: "Boston, MA",
-    dates: "August 2020 – Dec 2021",
+    dates: "Aug 2020 – Dec 2021",
     details: [
       "Contributed new features on multiple platforms used by lenders and appraisers using Python, React, mongoDB.",
       "Participated in a support team for solving real-time issues experienced by clients.",
@@ -61,9 +62,9 @@ export const experience = [
   },
   {
     company: "EF Go Ahead Tours",
-    jobTitle: "Web Software Developer",
+    jobTitle: "Software Engineer",
     location: "Cambridge, MA",
-    dates: "July 2016 – June 2018",
+    dates: "June 2016 – June 2018",
     details: [
       "Worked with a team to develop and maintain front-end capabilities for a travel website, primarily using React, Redux, Bootstrap, Node.js & npm libraries.",
       "Contributed to back-end layer in C#, .NET Core, & Elasticsearch, using Mongo and SQL databases.",
@@ -95,25 +96,53 @@ export const projects = [
   {
     title: "Discius Music Player",
     description:
-      "An ongoing music player project built with React and TypeScript, using the Audius API to stream tracks.",
+      "An ongoing music player project built with React and TypeScript, using the Audius API. Includes search, genre browsing, a play queue, and seek and volume controls.",
     link: "/discius",
+    image: "/img/projects/discius.jpg",
   },
   {
     title: "Music Production Home Page",
     description:
       "A home for my music releases and embedded players. Originally a minimal HTML, CSS, and JavaScript project, now rebuilt with React and TypeScript.",
-    link: "http://www.domigan.co/lin",
+    link: "https://www.domigan.co/lin",
+    image: "/img/projects/music.jpg",
   },
   {
     title: "Painting By Pelzer Website",
     description:
       "A website showcasing a family friend's artwork, services, and paintings and sculptures for sale.",
-    link: "http://www.paintingbypelzer.com",
+    link: "https://www.paintingbypelzer.com",
+    image: "/img/projects/pelzer.jpg",
   },
   {
     title: "The Collect Pond",
     description:
       "A website for a Boston post-punk band, featuring their music and band information. I also made a remix for them.",
-    link: "http://www.thecollectpond.com",
+    link: "https://www.thecollectpond.com",
+    image: "/img/projects/collect-pond.jpg",
+  },
+];
+
+export const caseStudies = [
+  {
+    company: "MyAura",
+    role: "Founding Engineer · Jan 2026 – Present",
+    image: "/img/projects/myaura.jpg",
+    link: "https://www.myaura.design",
+    points: [
+      { label: "Product", text: "A social media application focused on shared interests, with product recommendations and games." },
+      { label: "My role", text: "Founding engineer, solely responsible for the platform's technology." },
+    ],
+    tags: ["Social", "Recommendations", "Games"],
+  },
+  {
+    company: "Cinapse",
+    role: "Senior Software Engineer · Jan 2022 – May 2024",
+    points: [
+      { label: "Problem", text: "Assistant directors and production managers need to schedule film and television shoots." },
+      { label: "What we built", text: "A web application for scheduling productions, mainly in Node.js, TypeScript, React, Next.js, Prisma, and PostgreSQL." },
+      { label: "My contributions", text: "Real-time collaboration, the “day out of days” scheduling algorithm, and printable full-color schedule reports." },
+    ],
+    tags: ["TypeScript", "Next.js", "PostgreSQL"],
   },
 ];

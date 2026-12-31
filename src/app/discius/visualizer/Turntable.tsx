@@ -16,12 +16,27 @@ function formatTime(seconds: number) {
   return `${minutes}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`;
 }
 
+function ArtworkImage({ sources, lazy }: { sources: string[]; lazy: boolean }) {
+  const [attempt, setAttempt] = useState(0);
+  if (attempt >= sources.length) return null;
+  return <img src={sources[attempt]} alt="" loading={lazy ? "lazy" : "eager"} decoding="async" onError={() => setAttempt(attempt + 1)} />;
+}
+
+function artworkSources(src: string, mirrors: string[] = []) {
+  try {
+    const { pathname } = new URL(src);
+    return [...new Set([src, ...mirrors.map((mirror) => new URL(pathname, mirror).href)])];
+  } catch {
+    return [src];
+  }
+}
+
 function Artwork({ track, size = "small" }: { track: Track | null; size?: "small" | "large" }) {
   const src = size === "large" ? track?.artwork?.["480x480"] : track?.artwork?.["150x150"];
   return (
     <span className={`discius-artwork discius-artwork--${size}`}>
       <MusicNote aria-hidden="true" />
-      {src && <img key={src} src={src} alt="" onError={(event) => { event.currentTarget.hidden = true; }} />}
+      {src && <ArtworkImage key={src} sources={artworkSources(src, track?.artwork?.mirrors)} lazy={size === "small"} />}
     </span>
   );
 }
@@ -45,6 +60,16 @@ export default function Turntable() {
   const [reload, setReload] = useState(0);
   const [view, setView] = useState<"browse" | "queue">("browse");
   const current = queue[queueIndex] ?? null;
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const [controlsVisible, setControlsVisible] = useState(true);
+
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const observer = new IntersectionObserver(([entry]) => setControlsVisible(entry.isIntersecting));
+    observer.observe(controls);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -145,8 +170,11 @@ export default function Turntable() {
   const remaining = Math.max(queue.length - queueIndex - 1, 0);
   const visibleTracks = view === "queue" ? queue.slice(queueIndex + 1) : tracks;
 
+  const status = view === "queue" || loadError ? "" : loading ? "Loading tracks" : `${tracks.length} tracks loaded`;
+
   return (
-    <div className="discius">
+    <div className={`discius ${current ? "has-track" : ""}`}>
+      <a className="discius-skip" href="#discius-discover">Skip to tracklist</a>
       <audio
         ref={audioRef}
         preload="metadata"
@@ -192,7 +220,7 @@ export default function Turntable() {
             </div>
             <div className="discius-progress">
               <label className="discius-sr-only" htmlFor="discius-seek">Track position</label>
-              <input id="discius-seek" type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} disabled={!current || !duration} onChange={(event) => {
+              <input id="discius-seek" type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} disabled={!current || !duration} aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`} onChange={(event) => {
                 if (audioRef.current) {
                   audioRef.current.currentTime = Number(event.target.value);
                   setCurrentTime(Number(event.target.value));
@@ -200,7 +228,7 @@ export default function Turntable() {
               }} />
               <div><span>{formatTime(currentTime)}</span><span>{formatTime(duration)}</span></div>
             </div>
-            <div className="discius-controls">
+            <div className="discius-controls" ref={controlsRef}>
               <button type="button" onClick={previous} disabled={!current || (queueIndex === 0 && currentTime <= 3)} aria-label="Previous track or restart"><SkipPrevious /></button>
               <button type="button" className="discius-play" onClick={togglePlayback} disabled={!current && (loading || !!loadError || !tracks.length)} aria-label={playing ? "Pause" : "Play"}>{playing ? <Pause /> : <PlayArrow />}</button>
               <button type="button" onClick={next} disabled={!current || queueIndex >= queue.length - 1} aria-label="Next track"><SkipNext /></button>
@@ -214,7 +242,8 @@ export default function Turntable() {
             <p className="discius-player-footer">{current ? `${remaining} ${remaining === 1 ? "TRACK" : "TRACKS"} UP NEXT` : "STREAMING VIA AUDIUS"} <span>✳</span></p>
           </section>
 
-          <section className="discius-discover" aria-label="Discover music">
+          <section className="discius-discover" id="discius-discover" tabIndex={-1} aria-label="Discover music">
+            <p className="discius-sr-only" role="status">{status}</p>
             <div className="discius-discover-heading"><div><p className="discius-kicker">EXPLORE THE NETWORK</p><h2>Discover music<span>.</span></h2></div><span className="discius-discover-icon"><GraphicEq /></span></div>
             <form className="discius-search" onSubmit={submitSearch}>
               <Search aria-hidden="true" />
@@ -231,10 +260,11 @@ export default function Turntable() {
               <button type="button" className={view === "queue" ? "is-active" : ""} aria-pressed={view === "queue"} onClick={() => setView("queue")}>Up next <span>{remaining}</span></button>
             </div>
             <div className="discius-list-heading"><div><span>THE TRACKLIST</span><h3>{view === "queue" ? "Up next" : heading}</h3></div><span>{view === "queue" || (!loading && !loadError) ? `${visibleTracks.length} TRACKS` : ""}</span></div>
-            <div className="discius-track-list" aria-live="polite">
-              {view === "browse" && loading ? <div className="discius-empty"><span className="discius-spinner" /> Tuning in to Audius...</div> : view === "browse" && loadError ? <div className="discius-empty"><p>{loadError}</p><button type="button" onClick={() => setReload((value) => value + 1)}>Try again ↗</button></div> : visibleTracks.length === 0 ? <div className="discius-empty">{view === "queue" ? "No tracks up next. Choose a track from Browse to start a queue." : "No playable tracks found. Try another search or genre."}</div> : visibleTracks.map((track, index) => (
-                <button className={`discius-track ${current?.id === track.id ? "is-current" : ""}`} type="button" key={`${track.id}-${index}`} onClick={() => view === "queue" ? startTrack(queue, queueIndex + index + 1) : startTrack(tracks, index)} aria-label={`Play ${track.title} by ${track.user.name}`}>
-                  <span className="discius-track-number">{current?.id === track.id && playing ? <GraphicEq /> : String(index + 1).padStart(2, "0")}</span>
+            <div className="discius-track-list">
+              {view === "browse" && loading ? <div className="discius-empty"><span className="discius-spinner" /> Tuning in to Audius...</div> : view === "browse" && loadError ? <div className="discius-empty"><p role="alert">{loadError}</p><button type="button" onClick={() => setReload((value) => value + 1)}>Try again ↗</button></div> : visibleTracks.length === 0 ? <div className="discius-empty">{view === "queue" ? "No tracks up next. Choose a track from Browse to start a queue." : "No playable tracks found. Try another search or genre."}</div> : visibleTracks.map((track, index) => (
+                <button className={`discius-track ${current?.id === track.id ? "is-current" : ""}`} type="button" key={`${track.id}-${index}`} onClick={() => view === "queue" ? startTrack(queue, queueIndex + index + 1) : startTrack(tracks, index)} aria-current={current?.id === track.id ? "true" : undefined}>
+                  <span className="discius-sr-only">Play </span>
+                  <span className="discius-track-number" aria-hidden="true">{current?.id === track.id && playing ? <GraphicEq /> : String(index + 1).padStart(2, "0")}</span>
                   <Artwork track={track} />
                   <span className="discius-track-info"><strong>{track.title}</strong><span>{track.user.name}</span></span>
                   <span className="discius-track-genre">{track.genre || "Music"}</span>
@@ -248,6 +278,15 @@ export default function Turntable() {
         </div>
       </main>
       <footer className="discius-footer"><span>DISCIUS / MUSIC DISCOVERY</span><span>BUILT WITH THE <a href="https://audius.co" target="_blank" rel="noopener noreferrer">AUDIUS API ↗</a></span></footer>
+      {current && !controlsVisible && (
+        <section className="discius-mini" aria-label="Mini player">
+          <Artwork track={current} />
+          <div className="discius-mini-info"><strong>{current.title}</strong><span>{playError ? "Couldn’t play this track" : current.user.name}</span></div>
+          <button type="button" onClick={previous} disabled={queueIndex === 0 && currentTime <= 3} aria-label="Previous track or restart"><SkipPrevious /></button>
+          <button type="button" className="discius-play" onClick={togglePlayback} aria-label={playing ? "Pause" : "Play"}>{playing ? <Pause /> : <PlayArrow />}</button>
+          <button type="button" onClick={next} disabled={queueIndex >= queue.length - 1} aria-label="Next track"><SkipNext /></button>
+        </section>
+      )}
     </div>
   );
 }

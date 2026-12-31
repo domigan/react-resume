@@ -5,7 +5,7 @@ export type Track = {
   id: string;
   title: string;
   user: { name: string };
-  artwork: { "150x150"?: string; "480x480"?: string } | null;
+  artwork: { "150x150"?: string; "480x480"?: string; mirrors?: string[] } | null;
   duration: number;
   genre: string | null;
   permalink: string;
