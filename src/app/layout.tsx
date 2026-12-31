@@ -13,8 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Colin Baillie",
-  description: "Professional Resume of Colin Baillie",
+  title: "Colin Baillie | Software Engineer & Creative",
+  description: "The portfolio of Colin Baillie, a Boston-based software engineer and creative.",
+  authors: [{ name: "Colin Baillie" }],
+  openGraph: {
+    title: "Colin Baillie | Software Engineer & Creative",
+    description: "The portfolio of Colin Baillie, a Boston-based software engineer and creative.",
+    type: "website",
+    url: "https://www.colinbaillie.com",
+  },
 };
 
 export default function RootLayout({
@@ -24,38 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <meta charSet="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta
-          name="description"
-          content="Professional resume of Colin Baillie, showcasing skills, experience, and education."
-        />
-        <meta name="author" content="Colin Baillie" />
-        <meta
-          name="keywords"
-          content="Colin Baillie, resume, software engineer, web developer, professional portfolio"
-        />
-        <meta name="robots" content="index, follow" />
-        <meta
-          property="og:title"
-          content="Colin Baillie - Professional Resume"
-        />
-        <meta
-          property="og:description"
-          content="Explore the professional resume of Colin Baillie, including skills, experience, and education."
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://www.colinbaillie.com" />
-        <meta
-          property="og:image"
-          content="https://yourwebsite.com/preview-image.jpg"
-        />
-      </head>
-      <body
-        style={{ padding: "36px" }}
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         {children}
       </body>
     </html>

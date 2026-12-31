@@ -1,58 +1,46 @@
-import axios from "axios";
-import { genres } from "../actions/utils";
+export const PROVIDER = "https://api.audius.co/v1";
+const APP_NAME = "domigans-discovery";
 
-const API_GATEWAYS = "https://api.audius.co/";
-export const APP_NAME = "domigans-discovery";
-export const PROVIDER = "https://discoveryprovider2.audius.co/v1";
-
-const headers = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET,PUT,POST,DELETE,PATCH,OPTIONS",
-};
-const params: {
-  app_name: string;
-  genre?: string;
-  query?: string;
-  track_id?: string;
-} = {
-  app_name: APP_NAME,
+export type Track = {
+  id: string;
+  title: string;
+  user: { name: string };
+  artwork: { "150x150"?: string; "480x480"?: string } | null;
+  duration: number;
+  genre: string | null;
+  permalink: string;
+  is_streamable?: boolean;
+  is_stream_gated?: boolean;
 };
 
-export const get_api = async () => {
-  return await axios.get(API_GATEWAYS);
-};
+function isTrack(value: unknown): value is Track {
+  if (!value || typeof value !== "object") return false;
+  const track = value as Record<string, unknown>;
+  const user = track.user;
+  return typeof track.id === "string" && typeof track.title === "string" &&
+    typeof track.duration === "number" && typeof track.permalink === "string" &&
+    !!user && typeof user === "object" && typeof (user as Record<string, unknown>).name === "string";
+}
 
-export const get_trending_tracks_by_genre = async (genre: string) => {
-  if (genre !== genres[0]) {
-    params["genre"] = genre;
+export async function fetchTracks(
+  options: { query?: string; genre?: string },
+  signal: AbortSignal
+): Promise<Track[]> {
+  const params = new URLSearchParams({ app_name: APP_NAME, limit: "30" });
+  const searching = Boolean(options.query);
+  if (options.query) params.set("query", options.query);
+  if (!searching && options.genre && options.genre !== "Trending") {
+    params.set("genre", options.genre);
   }
-  return await axios.get(PROVIDER + "/tracks/trending", {
-    headers: headers,
-    params: params,
-  });
-};
+  const response = await fetch(`${PROVIDER}/tracks/${searching ? "search" : "trending"}?${params}`, { signal });
+  if (!response.ok) throw new Error(`Audius returned ${response.status}`);
+  const result: unknown = await response.json();
+  if (!result || typeof result !== "object" || !("data" in result) || !Array.isArray(result.data)) {
+    throw new Error("Audius returned an unexpected response");
+  }
+  return result.data.filter(isTrack).filter((track) => track.is_streamable !== false && track.is_stream_gated !== true);
+}
 
-export const search = async (query: string) => {
-  params["query"] = query;
-  return await axios.get(PROVIDER + "/tracks/search", {
-    headers: headers,
-    params: params,
-  });
-};
-
-export const get_track = async (track_id: string) => {
-  params["track_id"] = track_id;
-  return await axios.get(PROVIDER + `/tracks/${track_id}`, {
-    headers: headers,
-    params: params,
-  });
-};
-
-export const stream = async (track_id: string) => {
-  const audio = new Audio(
-    `${PROVIDER}/tracks/${track_id}/stream?app_name=${APP_NAME}`
-  );
-  await audio.load();
-  await audio.play().catch(console.log);
-  return audio;
-};
+export function streamUrl(id: string): string {
+  return `${PROVIDER}/tracks/${encodeURIComponent(id)}/stream?${new URLSearchParams({ app_name: APP_NAME })}`;
+}

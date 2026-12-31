@@ -1,0 +1,66 @@
+.discius {
+  --d-bg: #0c202a;
+  --d-panel: #112d38;
+  --d-border: #31505a;
+  --d-text: #e8f5eb;
+  --d-muted: #9ab5ad;
+  --d-accent: #a7e7b6;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 0, #1a4149 0, var(--d-bg) 55%);
+  color: var(--d-text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.discius *, .discius *::before, .discius *::after { box-sizing: border-box; }
+.discius a { color: inherit; text-decoration: none; }
+.discius button, .discius input, .discius select { font: inherit; }
+.discius button { cursor: pointer; }
+.discius :focus-visible { outline: 2px solid var(--d-accent); outline-offset: 3px; }
+.discius-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.discius-header, .discius-main, .discius-footer { width: min(100% - 96px, 1320px); margin-inline: auto; }
+.discius-header { height: 88px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid #426067; }
+.discius-back { display: flex; align-items: center; gap: 8px; width: fit-content; color: #b7ccc4 !important; font-size: 12px; transition: color .2s, transform .2s; }
+.discius-back:hover { color: white !important; transform: translateX(-3px); }
+.discius-logo { display: flex; align-items: center; font-size: 26px; font-weight: 800; letter-spacing: -.06em; }
+.discius-logo-mark { display: grid; place-items: center; width: 32px; height: 32px; margin-right: 9px; border-radius: 50%; color: #10392f; background: var(--d-accent); }
+.discius-logo-mark svg { font-size: 20px; }.discius-logo-dot { color: var(--d-accent); }
+.discius-powered { justify-self: end; color: #9ab5ad !important; font-size: 9px; letter-spacing: .12em; }.discius-powered strong { color: var(--d-text); margin-left: 5px; }
+.discius-main { padding: 65px 0 90px; }
+.discius-intro { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 42px; }
+.discius-kicker { color: var(--d-accent); font-size: 9px; font-weight: 800; letter-spacing: .17em; }
+.discius-kicker > span, .discius-live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--d-accent); }
+.discius-intro h1 { margin: 15px 0 0; font: 400 clamp(44px, 5vw, 70px)/1 Georgia, serif; letter-spacing: -.055em; }
+.discius-intro h1 em { color: var(--d-accent); font-weight: 400; }
+.discius-intro > p { max-width: 290px; color: var(--d-muted); font-size: 13px; line-height: 1.8; margin: 0 0 4px; }
+.discius-layout { display: grid; grid-template-columns: minmax(310px, .75fr) minmax(0, 1.25fr); gap: 20px; align-items: stretch; }
+.discius-player, .discius-discover { border: 1px solid var(--d-border); border-radius: 8px; overflow: hidden; }
+.discius-player { padding: 25px 30px 0; background: linear-gradient(160deg, #1c4247, #102d38 70%); }
+.discius-panel-top { display: flex; justify-content: space-between; align-items: center; color: #b6d2c3; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+.discius-panel-top svg { color: var(--d-accent); }.discius-live-dot { width: 6px; height: 6px; }
+.discius-record { width: min(76%, 260px); aspect-ratio: 1; margin: 39px auto 35px; border-radius: 50%; padding: 21%; background: repeating-radial-gradient(circle, #10252b 0, #10252b 3px, #20434a 4px, #10252b 5px); box-shadow: 0 20px 30px #06182066, 0 0 0 1px #376466; }
+.discius-record.is-playing { animation: discius-spin 12s linear infinite; }
+.discius-record-inner { position: relative; width: 100%; height: 100%; border: 4px solid #a7e7b6; border-radius: 50%; overflow: hidden; }
+.discius-artwork { flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; background: #315e5c; color: #a7e7b6; }
+.discius-artwork img, .discius-artwork > svg { grid-area: 1 / 1; }.discius-artwork img { width: 100%; height: 100%; object-fit: cover; }.discius-artwork img[hidden] { display: none; }.discius-artwork--large { width: 100%; height: 100%; }.discius-artwork--small { width: 49px; height: 49px; border-radius: 4px; }.discius-artwork--large svg { font-size: 38px; }
+.discius-spindle { position: absolute; width: 8px; height: 8px; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #d6e8df; border: 2px solid #234449; border-radius: 50%; }
+.discius-now { text-align: center; min-height: 110px; }.discius-now-label { color: var(--d-accent); font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+.discius-now h2 { overflow-wrap: anywhere; font: 400 26px/1.15 Georgia, serif; letter-spacing: -.03em; margin: 12px 0 7px; }.discius-now p { color: #b4cbc2; font-size: 12px; margin: 0; }.discius-now a { display: inline-flex; align-items: center; color: var(--d-accent); font-size: 10px; margin-top: 10px; }.discius-now a svg { font-size: 13px; }
+.discius-progress { margin-top: 25px; }.discius input[type="range"] { display: block; width: 100%; accent-color: var(--d-accent); cursor: pointer; }.discius input[type="range"]:disabled { cursor: default; opacity: .5; }
+.discius-progress > div { display: flex; justify-content: space-between; color: #a0bab0; font-size: 10px; margin-top: 6px; }
+.discius-controls { display: flex; align-items: center; justify-content: center; gap: 25px; margin: 20px 0; }.discius-controls button { border: 0; background: transparent; color: #dcefe5; display: grid; place-items: center; transition: transform .2s, color .2s; }.discius-controls button:hover:not(:disabled) { transform: scale(1.12); color: var(--d-accent); }.discius-controls button:disabled { opacity: .35; cursor: not-allowed; }.discius-controls .discius-play { width: 57px; height: 57px; border-radius: 50%; background: var(--d-accent); color: #12392f; }.discius-controls .discius-play:hover:not(:disabled) { color: #12392f; background: #c7f7d1; }.discius-play svg { font-size: 30px; }
+.discius-volume { display: flex; align-items: center; justify-content: center; gap: 9px; color: #a4c1b6; font-size: 10px; }.discius-volume input { max-width: 100px; }.discius-volume svg { font-size: 19px; }
+.discius-error { color: #ffcebf; font-size: 12px; line-height: 1.5; text-align: center; }
+.discius-player-footer { border-top: 1px solid #47666a; margin: 30px 0 0; padding: 20px 0; color: #a4c1b6; display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; letter-spacing: .13em; }.discius-player-footer span { color: var(--d-accent); font-size: 15px; }
+.discius-discover { display: flex; flex-direction: column; background: #f0f7f0; color: #183a3e; padding: 30px 32px 0; }
+.discius-discover-heading { display: flex; justify-content: space-between; align-items: center; }.discius-discover .discius-kicker { color: #42796c; margin: 0; }.discius-discover-heading h2 { font: 400 37px/1 Georgia, serif; letter-spacing: -.045em; margin: 12px 0 0; }.discius-discover-heading h2 span { color: #248b70; }.discius-discover-icon { width: 44px; height: 44px; border: 1px solid #b4d2c1; border-radius: 50%; display: grid; place-items: center; color: #398a72; }
+.discius-search { display: flex; align-items: center; gap: 10px; border: 1px solid #b7d0c4; border-radius: 5px; padding: 5px 5px 5px 14px; background: #fff; margin-top: 27px; }.discius-search > svg { color: #71998a; font-size: 21px; flex-shrink: 0; }.discius-search input { min-width: 0; flex: 1; border: 0; outline: 0; color: #173b3c; font-size: 12px; }.discius-search input::placeholder { color: #819e91; }.discius-search:focus-within { outline: 2px solid #248b70; outline-offset: 2px; }.discius-search button { border: 0; border-radius: 3px; padding: 12px 15px; background: #153f3d; color: white; font-size: 11px; font-weight: 700; transition: background .2s; }.discius-search button:hover { background: #248b70; }.discius-search button span { margin-left: 13px; }
+.discius-filters { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 23px 0; border-bottom: 1px solid #cadfd2; }.discius-filters > span, .discius-list-heading > span, .discius-list-heading > div > span { color: #5a8073; font-size: 9px; font-weight: 800; letter-spacing: .12em; }.discius-filters select { max-width: 60%; padding: 8px 26px 8px 11px; border: 1px solid #b8d5c6; border-radius: 4px; background: transparent; color: #214f43; font-size: 11px; }
+.discius-tabs { display: flex; gap: 22px; border-bottom: 1px solid #cadfd2; }.discius-tabs button { position: relative; border: 0; background: transparent; color: #608477; padding: 15px 0; font-size: 11px; font-weight: 700; }.discius-tabs button.is-active { color: #174e43; }.discius-tabs button.is-active::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: #248b70; }.discius-tabs button span { margin-left: 4px; color: #558778; }
+.discius-list-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; padding: 25px 0 15px; }.discius-list-heading h3 { font: 400 22px/1.15 Georgia, serif; letter-spacing: -.03em; margin: 8px 0 0; overflow-wrap: anywhere; }.discius-list-heading > span { white-space: nowrap; }
+.discius-track-list { min-height: 190px; max-height: 450px; overflow-y: auto; }.discius-track { width: 100%; display: flex; align-items: center; gap: 13px; text-align: left; padding: 10px 8px; border: 0; border-bottom: 1px solid #d5e5db; background: transparent; color: #1b4141; transition: background .2s; }.discius-track:hover, .discius-track.is-current { background: #dbefe2; }.discius-track-number { width: 22px; flex: 0 0 22px; color: #789a8b; text-align: center; font-size: 10px; }.discius-track-number svg { color: #248b70; font-size: 19px; }.discius-track-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }.discius-track-info strong, .discius-track-info > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.discius-track-info strong { font-size: 12px; }.discius-track-info > span { color: #6b8c80; font-size: 11px; }.discius-track-genre { color: #598071; font-size: 10px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.discius-track-duration { color: #789a8b; font-size: 10px; }.discius-track-play { color: #438d70; display: grid; place-items: center; }.discius-track-play svg { font-size: 21px; }
+.discius-empty { min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #5a8073; font-size: 13px; line-height: 1.6; padding: 20px; }.discius-empty button { border: 1px solid #8eb6a3; color: #225b4c; background: transparent; border-radius: 3px; padding: 9px 14px; font-size: 11px; }.discius-spinner { width: 23px; height: 23px; margin-bottom: 14px; border: 2px solid #bdd9c7; border-top-color: #248b70; border-radius: 50%; animation: discius-spin .8s linear infinite; }
+.discius-discover-footer { margin-top: auto; padding: 20px 0; display: flex; justify-content: space-between; align-items: center; color: #628a79; font-size: 9px; font-weight: 800; letter-spacing: .12em; }.discius-discover-footer span:last-child { color: #248b70; font-size: 18px; }
+.discius-footer { display: flex; justify-content: space-between; gap: 20px; padding: 25px 0 35px; border-top: 1px solid #39565b; color: #9ab5ad; font-size: 9px; font-weight: 700; letter-spacing: .12em; }.discius-footer a { color: var(--d-accent); }
+@keyframes discius-spin { to { transform: rotate(360deg); } }
+@media (max-width: 850px) { .discius-header, .discius-main, .discius-footer { width: calc(100% - 48px); }.discius-layout { grid-template-columns: minmax(0, 1fr); }.discius-player { display: grid; grid-template-columns: 1fr 1fr; column-gap: 35px; align-items: center; }.discius-panel-top, .discius-player-footer, .discius-error { grid-column: 1 / -1; }.discius-record { grid-row: 2 / 6; width: min(80%, 250px); padding: 21%; }.discius-now { text-align: left; align-self: end; }.discius-controls { margin: 12px 0; }.discius-volume { margin-bottom: 10px; }.discius-progress { margin-top: 15px; }.discius-intro { align-items: start; }.discius-intro > p { max-width: 230px; } }
+@media (max-width: 560px) { .discius-header, .discius-main, .discius-footer { width: calc(100% - 32px); }.discius-header { height: 70px; }.discius-back span { display: none; }.discius-powered { font-size: 8px; }.discius-powered strong { display: block; margin: 3px 0 0; }.discius-main { padding: 45px 0 55px; }.discius-intro { display: block; margin-bottom: 28px; }.discius-intro h1 { font-size: 43px; }.discius-intro > p { max-width: 340px; margin-top: 16px; }.discius-player { display: block; padding: 23px 22px 0; }.discius-record { width: min(70%, 230px); padding: 19%; margin: 30px auto; }.discius-now { text-align: center; }.discius-progress { margin-top: 25px; }.discius-controls { margin: 20px 0; }.discius-discover { padding: 26px 18px 0; }.discius-discover-heading h2 { font-size: 31px; }.discius-track-genre { display: none; }.discius-track { gap: 9px; }.discius-track-number { width: 17px; flex-basis: 17px; }.discius-track-list { max-height: 420px; }.discius-footer { font-size: 8px; } }
+@media (prefers-reduced-motion: reduce) { .discius *, .discius *::before, .discius *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

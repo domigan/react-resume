@@ -16,6 +16,14 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Discius
+
+Visit `/discius` to browse trending Audius tracks by genre or search for tracks
+and artists. Selecting a track starts a queue from the current results; use
+the player controls to pause, seek, adjust volume, or move between tracks.
+Browsing or searching again does not interrupt the current queue. Streaming and
+discovery require a connection to Audius.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

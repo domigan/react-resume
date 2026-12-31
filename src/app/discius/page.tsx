@@ -1,13 +1,8 @@
-import React from "react";
 import Turntable from "./visualizer/Turntable";
-import "../globals.css";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import "./discius.css";
 
 export default function Discius() {
   return (
-    <>
-      <AnimatedBackground invert={true} />
-      <Turntable />
-    </>
+    <Turntable />
   );
 }

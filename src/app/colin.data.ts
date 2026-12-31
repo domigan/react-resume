@@ -8,6 +8,16 @@ export const info = {
 
 export const experience = [
   {
+    company: "MyAura",
+    jobTitle: "Founding Engineer",
+    location: "",
+    dates: "",
+    website: "https://www.myaura.design",
+    details: [
+      "Founding engineer solely responsible for the company's technology.",
+    ],
+  },
+  {
     company: "1up Health",
     jobTitle: "Senior Software Engineer",
     location: "Boston, MA (Remote)",
@@ -85,25 +95,25 @@ export const projects = [
   {
     title: "Discius Music Player",
     description:
-      "A music player built using the Audius API to stream music. This application is developed with React and TypeScript and is an ongoing project. Future plans include adding more features and enhancing the design for a better user experience.",
+      "An ongoing music player project built with React and TypeScript, using the Audius API to stream tracks.",
     link: "/discius",
   },
   {
     title: "Music Production Home Page",
     description:
-      "My personal music production homepage, which is constantly evolving as I release new music and update the site. Originally built with raw HTML, CSS, and JavaScript, it features various embedded players for music playback. This project is a code golf challenge to create a functional yet minimalistic site. I've recently revamped it using React and TypeScript for better maintainability and style.",
+      "A home for my music releases and embedded players. Originally a minimal HTML, CSS, and JavaScript project, now rebuilt with React and TypeScript.",
     link: "http://www.domigan.co/lin",
   },
   {
     title: "Painting By Pelzer Website",
     description:
-      "A website created for a family friend to showcase their artwork. It provides information about their services, as well as paintings and sculptures available for sale.",
+      "A website showcasing a family friend's artwork, services, and paintings and sculptures for sale.",
     link: "http://www.paintingbypelzer.com",
   },
   {
     title: "The Collect Pond",
     description:
-      "A website for a post-punk band based in Boston, MA, for whom I also created a remix. The site highlights their music and provides information about the band.",
+      "A website for a Boston post-punk band, featuring their music and band information. I also made a remix for them.",
     link: "http://www.thecollectpond.com",
   },
 ];

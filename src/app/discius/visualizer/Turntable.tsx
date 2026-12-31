@@ -1,133 +1,253 @@
 "use client";
 
-import AnimatedBackground from "@/components/AnimatedBackground";
-import { AudiusTrack } from "@/types/Audius.type";
-import { useEffect, useState } from "react";
-// @ts-ignore: side-effect import of global CSS without type declarations
-import "../../globals.css";
-import { list_tracks, start_stream } from "../actions/actions";
-import { genres, random_genre } from "../actions/utils";
-import Playback from "../player/Playback";
-import Queue from "../player/Queue";
-import Vinyl from "./Vinyl";
+/* eslint-disable @next/next/no-img-element -- Audius artwork is served from dynamic content hosts. */
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowBack, ArrowOutward, GraphicEq, MusicNote, Pause, PlayArrow,
+  Search, SkipNext, SkipPrevious, VolumeUp,
+} from "@mui/icons-material";
+import { fetchTracks, streamUrl, type Track } from "../audius-api/api_v1";
+import { genres } from "../actions/utils";
 
-export type MusicState = {
-  playing: boolean;
-  queue: AudiusTrack[];
-  queue_index: number;
-  selected_track: AudiusTrack | null;
-  audio: HTMLAudioElement | null;
-  selected_genre: string;
-  disabled: boolean;
-};
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`;
+}
 
-const initState: MusicState = {
-  playing: false,
-  queue: [],
-  queue_index: 0,
-  selected_track: null,
-  audio: null,
-  selected_genre: genres[0],
-  disabled: false,
-};
+function Artwork({ track, size = "small" }: { track: Track | null; size?: "small" | "large" }) {
+  const src = size === "large" ? track?.artwork?.["480x480"] : track?.artwork?.["150x150"];
+  return (
+    <span className={`discius-artwork discius-artwork--${size}`}>
+      <MusicNote aria-hidden="true" />
+      {src && <img key={src} src={src} alt="" onError={(event) => { event.currentTarget.hidden = true; }} />}
+    </span>
+  );
+}
 
 export default function Turntable() {
-  const [state, setState] = useState(initState);
-
-  const play = async () => {
-    const { selected_track } = state;
-    if (selected_track) {
-      setState({ ...state, disabled: true });
-      const audio = await start_stream(selected_track.id);
-
-      if (audio) {
-        audio.onemptied = (e) => {
-          e.stopPropagation();
-          skip();
-          play();
-        };
-        setState({ ...state, playing: true, audio, disabled: false });
-      } else {
-        console.error("Error starting audio stream");
-        setState({ ...state, playing: false });
-      }
-    }
-  };
-
-  const skip = async () => {
-    stop();
-    let { queue, queue_index } = state;
-    if (queue.length - 1 === queue_index) {
-      queue = await list_tracks(random_genre());
-      queue_index = 0;
-    } else {
-      queue_index++;
-    }
-    const selected_track = queue[queue_index];
-    setState({ ...state, selected_track, queue_index });
-    play();
-  };
-
-  const stop = () => {
-    const { playing, audio } = state;
-    if (playing && audio) {
-      audio.pause();
-      setState({ ...state, playing: false });
-    }
-  };
-
-  const select_genre = async (genre: string) => {
-    stop();
-    const queue = await list_tracks(genre);
-    const selected_track = queue && queue.length ? queue[0] : null;
-    setState({ ...state, queue, selected_track, selected_genre: genre });
-  };
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const requestId = useRef(0);
+  const [tracks, setTracks] = useState<Track[]>([]);
+  const [queue, setQueue] = useState<Track[]>([]);
+  const [queueIndex, setQueueIndex] = useState(-1);
+  const [genre, setGenre] = useState("Trending");
+  const [query, setQuery] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [playError, setPlayError] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(0.8);
+  const [reload, setReload] = useState(0);
+  const [view, setView] = useState<"browse" | "queue">("browse");
+  const current = queue[queueIndex] ?? null;
 
   useEffect(() => {
-    const fetchTracks = async () => {
-      const queue = await list_tracks(state.selected_genre);
-      const selected_track = queue && queue.length ? queue[0] : null;
-      setState({ ...state, queue, selected_track });
+    const controller = new AbortController();
+    setLoading(true);
+    setLoadError("");
+    fetchTracks({ query: searchTerm, genre }, controller.signal)
+      .then(setTracks)
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        console.error("Could not load Audius tracks:", error);
+        setTracks([]);
+        setLoadError("Couldn’t load tracks from Audius. Check your connection and try again.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [genre, searchTerm, reload]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    const playbackRequest = requestId;
+    return () => {
+      playbackRequest.current++;
+      audio?.pause();
     };
-    fetchTracks();
   }, []);
 
-  const { selected_track, playing, selected_genre, queue, queue_index } = state;
+  const startTrack = useCallback((nextQueue: Track[], index: number) => {
+    const audio = audioRef.current;
+    const track = nextQueue[index];
+    if (!audio || !track) return;
+    const id = ++requestId.current;
+    audio.pause();
+    audio.src = streamUrl(track.id);
+    audio.volume = volume;
+    setQueue(nextQueue);
+    setQueueIndex(index);
+    setCurrentTime(0);
+    setDuration(track.duration);
+    setPlaying(false);
+    setPlayError("");
+    audio.play().catch((error: unknown) => {
+      if (id !== requestId.current) return;
+      console.error("Could not play Audius track:", error);
+      setPlaying(false);
+      setPlayError("This track couldn’t be played. Try again or choose another track.");
+    });
+  }, [volume]);
+
+  const togglePlayback = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!current) {
+      if (tracks.length) startTrack(tracks, 0);
+      return;
+    }
+    if (!audio.paused) {
+      requestId.current++;
+      audio.pause();
+      return;
+    }
+    setPlayError("");
+    const id = ++requestId.current;
+    audio.play().catch((error: unknown) => {
+      if (id !== requestId.current) return;
+      console.error("Could not resume Audius track:", error);
+      setPlayError("Playback couldn’t be started. Try again or choose another track.");
+    });
+  };
+
+  const next = () => {
+    if (queueIndex + 1 < queue.length) startTrack(queue, queueIndex + 1);
+  };
+  const previous = () => {
+    const audio = audioRef.current;
+    if (audio && audio.currentTime > 3) {
+      audio.currentTime = 0;
+      setCurrentTime(0);
+    } else if (queueIndex > 0) {
+      startTrack(queue, queueIndex - 1);
+    }
+  };
+  const selectGenre = (nextGenre: string) => {
+    setView("browse");
+    setGenre(nextGenre);
+    setQuery("");
+    setSearchTerm("");
+  };
+  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const term = query.trim();
+    setView("browse");
+    setSearchTerm(term);
+    if (!term) setGenre("Trending");
+  };
+  const heading = searchTerm ? `Results for “${searchTerm}”` : genre === "Trending" ? "Trending tracks" : `${genre} tracks`;
+  const remaining = Math.max(queue.length - queueIndex - 1, 0);
+  const visibleTracks = view === "queue" ? queue.slice(queueIndex + 1) : tracks;
+
   return (
-    <>
-      <div
-        style={{
-          position: "absolute",
-          zIndex: 1000,
-          backgroundColor: "#ffffff",
-          color: "#000000",
-          maxWidth: "600px",
-          maxHeight: "fit-content",
-          border: "5px solid #ccc",
-          borderRadius: "5px",
+    <div className="discius">
+      <audio
+        ref={audioRef}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onDurationChange={(event) => {
+          if (Number.isFinite(event.currentTarget.duration)) setDuration(event.currentTarget.duration);
         }}
-      >
-        {selected_track && (
-          <div>
-            <AnimatedBackground fillParent={true} />
-            <Playback
-              disabled={state.disabled}
-              play={play}
-              skip={skip}
-              playing={playing}
-              selected_track={selected_track}
-              select_genre={select_genre}
-              selected_genre={selected_genre}
-            />
-          </div>
-        )}
-        <Queue queue={queue} queue_index={queue_index} />
-      </div>
-      <div className="vinyl-container col-8">
-        {selected_track && selected_track.artwork && (
-          <Vinyl artwork={selected_track.artwork} playing={playing} />
-        )}
-      </div>
-    </>
+        onEnded={() => {
+          setPlaying(false);
+          if (queueIndex + 1 < queue.length) next();
+        }}
+        onError={() => {
+          if (audioRef.current?.src) {
+            setPlaying(false);
+            setPlayError("This Audius stream is unavailable. Try another track.");
+          }
+        }}
+      />
+      <header className="discius-header">
+        <Link className="discius-back" href="/" aria-label="Back to portfolio"><ArrowBack fontSize="small" /> <span>Portfolio</span></Link>
+        <Link className="discius-logo" href="/discius"><span className="discius-logo-mark"><GraphicEq /></span> discius<span className="discius-logo-dot">.</span></Link>
+        <a className="discius-powered" href="https://audius.co" target="_blank" rel="noopener noreferrer">POWERED BY <strong>AUDIUS ↗</strong></a>
+      </header>
+
+      <main className="discius-main">
+        <div className="discius-intro">
+          <div><p className="discius-kicker"><span /> MUSIC FROM THE AUDIUS NETWORK</p><h1>Explore Audius. <em>Press play.</em></h1></div>
+          <p>Search tracks and artists, or browse what&apos;s trending by genre.</p>
+        </div>
+        <div className="discius-layout">
+          <section className="discius-player" aria-label="Music player">
+            <div className="discius-panel-top"><span><span className="discius-live-dot" /> {playing ? "NOW PLAYING" : "THE LISTENING ROOM"}</span><GraphicEq fontSize="small" /></div>
+            <div className={`discius-record ${playing ? "is-playing" : ""}`}>
+              <div className="discius-record-inner"><Artwork track={current} size="large" /><span className="discius-spindle" /></div>
+            </div>
+            <div className="discius-now">
+              <span className="discius-now-label">{current ? (playing ? "NOW PLAYING" : "SELECTED TRACK") : "READY WHEN YOU ARE"}</span>
+              <h2>{current?.title ?? "Pick a track to play"}</h2>
+              <p>{current?.user.name ?? "Choose a track from the list"}</p>
+              {current?.permalink && <a href={`https://audius.co${current.permalink}`} target="_blank" rel="noopener noreferrer">View on Audius <ArrowOutward /></a>}
+            </div>
+            <div className="discius-progress">
+              <label className="discius-sr-only" htmlFor="discius-seek">Track position</label>
+              <input id="discius-seek" type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} disabled={!current || !duration} onChange={(event) => {
+                if (audioRef.current) {
+                  audioRef.current.currentTime = Number(event.target.value);
+                  setCurrentTime(Number(event.target.value));
+                }
+              }} />
+              <div><span>{formatTime(currentTime)}</span><span>{formatTime(duration)}</span></div>
+            </div>
+            <div className="discius-controls">
+              <button type="button" onClick={previous} disabled={!current || (queueIndex === 0 && currentTime <= 3)} aria-label="Previous track or restart"><SkipPrevious /></button>
+              <button type="button" className="discius-play" onClick={togglePlayback} disabled={!current && (loading || !!loadError || !tracks.length)} aria-label={playing ? "Pause" : "Play"}>{playing ? <Pause /> : <PlayArrow />}</button>
+              <button type="button" onClick={next} disabled={!current || queueIndex >= queue.length - 1} aria-label="Next track"><SkipNext /></button>
+            </div>
+            <div className="discius-volume"><VolumeUp fontSize="small" /><label className="discius-sr-only" htmlFor="discius-volume">Volume</label><input id="discius-volume" type="range" min="0" max="1" step="0.01" value={volume} onChange={(event) => {
+              const nextVolume = Number(event.target.value);
+              setVolume(nextVolume);
+              if (audioRef.current) audioRef.current.volume = nextVolume;
+            }} /><span>{Math.round(volume * 100)}%</span></div>
+            {playError && <p className="discius-error" role="alert">{playError}</p>}
+            <p className="discius-player-footer">{current ? `${remaining} ${remaining === 1 ? "TRACK" : "TRACKS"} UP NEXT` : "STREAMING VIA AUDIUS"} <span>✳</span></p>
+          </section>
+
+          <section className="discius-discover" aria-label="Discover music">
+            <div className="discius-discover-heading"><div><p className="discius-kicker">EXPLORE THE NETWORK</p><h2>Discover music<span>.</span></h2></div><span className="discius-discover-icon"><GraphicEq /></span></div>
+            <form className="discius-search" onSubmit={submitSearch}>
+              <Search aria-hidden="true" />
+              <label htmlFor="discius-search" className="discius-sr-only">Search tracks and artists</label>
+              <input id="discius-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tracks or artists..." />
+              <button type="submit">Search <span>↗</span></button>
+            </form>
+            <div className="discius-filters"><span>BROWSE BY GENRE</span><label htmlFor="discius-genre" className="discius-sr-only">Browse by genre</label><select id="discius-genre" value={searchTerm ? "" : genre} onChange={(event) => selectGenre(event.target.value)}>
+              {searchTerm && <option value="" disabled>Search results</option>}
+              {genres.map((item: string) => <option value={item} key={item}>{item}</option>)}
+            </select></div>
+            <div className="discius-tabs" aria-label="Tracklist view">
+              <button type="button" className={view === "browse" ? "is-active" : ""} aria-pressed={view === "browse"} onClick={() => setView("browse")}>Browse</button>
+              <button type="button" className={view === "queue" ? "is-active" : ""} aria-pressed={view === "queue"} onClick={() => setView("queue")}>Up next <span>{remaining}</span></button>
+            </div>
+            <div className="discius-list-heading"><div><span>THE TRACKLIST</span><h3>{view === "queue" ? "Up next" : heading}</h3></div><span>{view === "queue" || (!loading && !loadError) ? `${visibleTracks.length} TRACKS` : ""}</span></div>
+            <div className="discius-track-list" aria-live="polite">
+              {view === "browse" && loading ? <div className="discius-empty"><span className="discius-spinner" /> Tuning in to Audius...</div> : view === "browse" && loadError ? <div className="discius-empty"><p>{loadError}</p><button type="button" onClick={() => setReload((value) => value + 1)}>Try again ↗</button></div> : visibleTracks.length === 0 ? <div className="discius-empty">{view === "queue" ? "No tracks up next. Choose a track from Browse to start a queue." : "No playable tracks found. Try another search or genre."}</div> : visibleTracks.map((track, index) => (
+                <button className={`discius-track ${current?.id === track.id ? "is-current" : ""}`} type="button" key={`${track.id}-${index}`} onClick={() => view === "queue" ? startTrack(queue, queueIndex + index + 1) : startTrack(tracks, index)} aria-label={`Play ${track.title} by ${track.user.name}`}>
+                  <span className="discius-track-number">{current?.id === track.id && playing ? <GraphicEq /> : String(index + 1).padStart(2, "0")}</span>
+                  <Artwork track={track} />
+                  <span className="discius-track-info"><strong>{track.title}</strong><span>{track.user.name}</span></span>
+                  <span className="discius-track-genre">{track.genre || "Music"}</span>
+                  <span className="discius-track-duration">{formatTime(track.duration)}</span>
+                  <span className="discius-track-play"><PlayArrow /></span>
+                </button>
+              ))}
+            </div>
+            <div className="discius-discover-footer"><span>TRACKS FROM THE AUDIUS NETWORK</span><span>✳</span></div>
+          </section>
+        </div>
+      </main>
+      <footer className="discius-footer"><span>DISCIUS / MUSIC DISCOVERY</span><span>BUILT WITH THE <a href="https://audius.co" target="_blank" rel="noopener noreferrer">AUDIUS API ↗</a></span></footer>
+    </div>
   );
 }

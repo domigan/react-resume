@@ -1,17 +1,3 @@
-import { PROVIDER } from "../audius-api/api_v1";
-
-export const get_stream_url = async (track_id) => {
-  return `${PROVIDER}/tracks/${track_id}/stream`;
-};
-
-export const shuffleArray = (array) => {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
-};
-
 export const genres = [
   "Trending",
   "Electronic",
@@ -62,8 +48,3 @@ export const genres = [
   "Vaporwave",
   "Moombahton",
 ];
-
-export const random_genre = () => {
-  const i = Math.floor(Math.random() * genres.length);
-  return genres[i];
-};
