@@ -11,10 +11,10 @@ export const experience = [
     company: "MyAura",
     jobTitle: "Founding Engineer",
     location: "",
-    dates: "",
+    dates: "Jan 2026 – Present",
     website: "https://www.myaura.design",
     details: [
-      "Founding engineer solely responsible for the company's technology.",
+      "Founding engineer solely responsible for the social platform's technology.",
     ],
   },
   {
